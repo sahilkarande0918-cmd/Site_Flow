@@ -180,7 +180,16 @@ export function demoItems(): DemoItem[] {
       while (used.has(`${i.discipline}:${seq[i.discipline]}`));
       return seq[i.discipline];
     })());
-    const waiting = script.waiting ?? Math.round((review ? pick([5, 1], [3, 2], [2, 4]) : pick([4, 1], [4, 2], [3, 4], [1, 7])) * 10) / 10;
+    const spread = (from: number, to: number) => Math.round((from + r() * (to - from)) * 10) / 10;
+    const waiting =
+      script.waiting ??
+      (status === "completed" ? spread(6, 42)
+        : status === "execution" ? spread(4, 34)
+        : status === "issued" ? spread(0.5, 9)
+        : status === "awaiting_issue" ? spread(0.3, 3)
+        : status === "draft" ? spread(10, 48)
+        : review ? pick([5, 1], [3, 2], [2, 4])
+        : pick([4, 1], [4, 2], [3, 4], [1, 7]));
     return {
       ...i,
       number: n === null ? null : `SKY-${i.tower}-${i.floor}-${i.discipline}${i.service ? "-" + i.service : ""}-${String(n).padStart(4, "0")}`,

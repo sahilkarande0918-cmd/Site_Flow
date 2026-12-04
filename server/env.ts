@@ -41,6 +41,8 @@ const schema = z.object({
   EMAIL_FROM_ADDRESS: opt,
   EMAIL_FROM_NAME: opt.transform((v) => v ?? "SiteFlow"),
   EMAIL_DAILY_LIMIT: int(250),
+  DEMO_EMAIL_TO: opt,
+  CONTACT_EMAIL: opt,
   CRON_SECRET: opt,
   ENABLE_SMS: bool(false),
   ENABLE_WHATSAPP: bool(false),

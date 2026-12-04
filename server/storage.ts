@@ -54,13 +54,13 @@ const local: StorageProvider = {
   putUrl: async (k, m) => ticketUrl({ k, op: "put", m, e: Math.floor(Date.now() / 1000) + UPLOAD_TTL }),
   getUrl: async (k, o) =>
     ticketUrl({ k, op: "get", m: o.mime, n: o.name, i: o.inline, e: Math.floor(Date.now() / 1000) + (o.ttl ?? DOWNLOAD_TTL) }),
-  read: (k) => readFile(diskPath(k)),
+  read: async (k) => readFile(diskPath(k)),
   async write(k, data) {
     const p = diskPath(k);
     await mkdir(path.dirname(p), { recursive: true });
     await writeFile(p, data);
   },
-  remove: (k) => rm(diskPath(k), { force: true }),
+  remove: async (k) => rm(diskPath(k), { force: true }),
 };
 
 const aws = () =>

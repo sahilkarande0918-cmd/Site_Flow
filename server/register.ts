@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { type AnyColumn, and, asc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, workItems } from "@/server/db";
 import type { Actor } from "@/server/auth/session";
@@ -37,6 +37,7 @@ export const SORTS = ["due", "waiting", "number", "updated", "priority", "status
 export const registerQuery = z.object({
   q: text,
   discipline: csv(DISCIPLINES),
+  service: z.enum(["EL", "PL", "ME"]).optional().catch(undefined),
   status: csv(STATUSES),
   priority: csv(PRIORITIES),
   owner: z.union([z.uuid(), z.literal("me")]).optional().catch(undefined),
@@ -51,8 +52,18 @@ export const registerQuery = z.object({
 });
 export type RegisterQuery = z.infer<typeof registerQuery>;
 
+/** The status site people see: a drawing being revised is still simply "issued". */
+const siteStatus = sql<Status>`case when ${workItems.template} = 'site_task' or ${workItems.status} in ('issued','execution','completed') then ${workItems.status} else 'issued' end`;
+/** Filters must not let a contractor probe for internal design states. */
+const siteOnly = (q: RegisterQuery): RegisterQuery => ({
+  ...q,
+  flag: q.flag === "site" || q.flag === "open" ? q.flag : undefined,
+  sort: q.sort === "number" || q.sort === "updated" ? q.sort : "number",
+});
+
 export const escapeLike = (s: string) => s.replace(/[\\%_]/g, "\\$&");
-export function registerWhere(a: Actor, q: RegisterQuery): SQL {
+export function registerWhere(a: Actor, query: RegisterQuery): SQL {
+  const q = a.role === "contractor" ? siteOnly(query) : query;
   const c: (SQL | undefined)[] = [visibleItems(a)];
   if (q.q) {
     const like = `%${escapeLike(q.q)}%`;
@@ -64,7 +75,8 @@ export function registerWhere(a: Actor, q: RegisterQuery): SQL {
     c.push(sql`((coalesce(${workItems.drawingNumber}, '') || ' ' || ${workItems.code} || ' ' || ${workItems.title}) ilike ${like} or ${byFile})`);
   }
   if (q.discipline.length) c.push(inArray(workItems.discipline, q.discipline));
-  if (q.status.length) c.push(inArray(workItems.status, q.status));
+  if (q.service) c.push(eq(workItems.service, q.service));
+  if (q.status.length) c.push(a.role === "contractor" ? inArray(siteStatus, q.status) : inArray(workItems.status, q.status));
   if (q.priority.length) c.push(inArray(workItems.priority, q.priority));
   if (q.owner) c.push(eq(workItems.ownerId, q.owner === "me" ? a.userId : q.owner));
   if (q.floor) c.push(eq(workItems.floor, q.floor));
@@ -76,7 +88,7 @@ export function registerWhere(a: Actor, q: RegisterQuery): SQL {
     unacknowledged: sql`${workItems.status} = 'awaiting_ack'`,
     review: isInReview,
     open: sql`${workItems.status} not in (${list(CLOSED)})`,
-    site: sql`${workItems.status} in ('issued','execution')`,
+    site: sql`${siteStatus} in ('issued','execution')`,
     corrections: sql`${workItems.status} = 'changes_requested'`,
   };
   if (q.flag) c.push(flags[q.flag]);
@@ -100,7 +112,7 @@ function orderBy(q: RegisterQuery): SQL[] {
   return [...closedLast, dir === "asc" ? sql`${col} asc nulls last` : sql`${col} desc nulls last`, asc(workItems.id)];
 }
 
-const person = (id: SQL | typeof workItems.ownerId) => sql<string | null>`(select u.name from users u where u.id = ${id})`;
+const person = (id: AnyColumn) => sql<string | null>`(select u.name from users u where u.id = ${id})`;
 export const itemColumns = (a: Actor) => ({
   id: workItems.id,
   code: workItems.code,
@@ -202,4 +214,3 @@ export async function registerFacets(a: Actor) {
   return { towers: rows[0]?.towers?.sort() ?? [], floors: rows[0]?.floors?.sort() ?? [], packages, people };
 }
 export type Facets = Awaited<ReturnType<typeof registerFacets>>;
-export const newestFirst = [desc(workItems.updatedAt)];
