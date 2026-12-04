@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.data/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+docs/reference/
+.claude/
+.vercel/
+# The full product brief stays on the owner's machine: this repository is public.
+master_prompt.md
