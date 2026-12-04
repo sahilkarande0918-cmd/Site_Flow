@@ -92,9 +92,13 @@ async function assertMayUpload(actor: Actor, i: z.infer<typeof uploadInput>) {
   if (i.kind === "site_photo") {
     if (actor.role !== "contractor" && actor.role !== "pm") throw forbidden("Site photographs are added by the contractor.");
   } else if (i.kind === "revision") {
-    if (item.assigneeId !== actor.userId) throw forbidden("Only the responsible person can upload a revision.");
+    if (!mayRevise(actor, item)) throw forbidden("Only the responsible person can upload a revision.");
   } else if (!seesInternals(actor, item)) throw forbidden();
 }
+
+/** The responsible person, or the PM while onboarding existing drawings that have not been sent to anyone yet. */
+const mayRevise = (a: Actor, i: { assigneeId: string | null; status: string }) =>
+  i.status === "draft" ? a.role === "pm" : i.assigneeId === a.userId;
 
 const MAGIC: Record<string, (b: Buffer) => boolean> = {
   pdf: (b) => b.subarray(0, 1024).includes("%PDF-"),
@@ -217,9 +221,9 @@ export const revisionInput = z.object({
 export async function addRevision(actor: Actor, itemId: string, input: z.infer<typeof revisionInput>): Promise<Revision> {
   return db.transaction(async (tx) => {
     const item = await lockItem(tx, actor, itemId, input.version);
-    if (item.assigneeId !== actor.userId) throw forbidden("Only the responsible person can upload a revision.");
+    if (!mayRevise(actor, item)) throw forbidden("Only the responsible person can upload a revision.");
     if (item.status === "awaiting_ack") throw conflict("Acknowledge the assignment first.");
-    if (!["assigned", "in_progress", "changes_requested"].includes(item.status))
+    if (!["draft", "assigned", "in_progress", "changes_requested"].includes(item.status))
       throw conflict("A new revision cannot be uploaded at this stage.");
     const [f] = await tx
       .select()

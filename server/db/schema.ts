@@ -757,3 +757,15 @@ export type Rfi = typeof rfis.$inferSelect;
 export type Meeting = typeof meetings.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
 export type Delivery = typeof deliveries.$inferSelect;
+
+/** Messages from the public contact form. They belong to no organisation and are read with: npm run enquiries */
+export const enquiries = pgTable("enquiries", {
+  id: id(),
+  name: text("name").notNull(),
+  company: text("company").notNull().default(""),
+  email: text("email").notNull(),
+  phone: text("phone").notNull().default(""),
+  message: text("message").notNull(),
+  emailedAt: ts("emailed_at"),
+  createdAt: created(),
+});

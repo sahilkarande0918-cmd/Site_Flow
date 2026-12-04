@@ -612,6 +612,7 @@ export const bulkInput = z.object({
       dueDate: z.iso.date(),
       reason: z.string().trim().max(500).default(""),
     }),
+    z.object({ type: z.literal("send") }),
     z.object({ type: z.literal("remind"), message: z.string().trim().max(1000).default("") }),
   ]),
 });
@@ -628,7 +629,14 @@ export const bulkUpdate = (actor: Actor, { ids, op }: z.infer<typeof bulkInput>)
       .orderBy(workItems.id)
       .for("update");
     for (const item of list) {
-      const why = op.type === "assign" ? await assignOne(op.assigneeId, role!, item) : op.type === "deadline" ? await moveDeadline(op.dueDate, op.reason, item) : await followUp(op.message, item);
+      const why =
+        op.type === "assign"
+          ? await assignOne(op.assigneeId, role!, item)
+          : op.type === "send"
+            ? await sendDraft(item)
+            : op.type === "deadline"
+              ? await moveDeadline(op.dueDate, op.reason, item)
+              : await followUp(op.message, item);
       if (why) skipped.push(`${itemLabel(item)}: ${why}`);
       else done++;
     }
@@ -644,6 +652,12 @@ export const bulkUpdate = (actor: Actor, { ids, op }: z.infer<typeof bulkInput>)
       if (ok && !ok.includes(r)) return `needs a ${ok.map((x) => ROLE_LABEL[x]).join(" or ")}`;
       if (item.assigneeId === assigneeId && item.status !== "draft") return "already with this person";
       await sendToAssignee(tx, actor, item, { assigneeId, action: item.status === "draft" ? "assign" : "reassign" });
+      return null;
+    }
+    async function sendDraft(item: WorkItem): Promise<string | null> {
+      if (item.status !== "draft") return "already sent";
+      if (!item.assigneeId) return "has no responsible person";
+      await sendToAssignee(tx, actor, item, { assigneeId: item.assigneeId, action: "assign" });
       return null;
     }
     async function moveDeadline(dueDate: string, reason: string, item: WorkItem): Promise<string | null> {
