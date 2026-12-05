@@ -71,4 +71,6 @@ phone), no WCAG A or AA finding in an axe scan of 20 screens, measurements in `d
 - Very long shell commands fail on this Windows machine. Write files with the file tool.
 - Groq writes typographic hyphens in drawing numbers. `plainText` in `server/ai/provider.ts` corrects them.
 - `npm run demo:assets` must run after any change to `server/demo/plan.ts` or `drawing.ts`.
+- A page rendered at build time has no nonce and its scripts are blocked. `force-dynamic` in `app/layout.tsx` prevents
+  it. Local builds hide this, because they read `.env.local`.
 - Next.js writes an `AGENTS.md` unless `agentRules: false` is set.

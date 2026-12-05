@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description:
     "SiteFlow tracks every construction drawing from first draft to site: who has it, what is late, which revision is current and what happens next.",
 };
+// Every page carries a fresh security nonce, so none may be rendered ahead of time at build.
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = { themeColor: "#E9E8E5", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

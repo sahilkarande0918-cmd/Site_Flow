@@ -20,8 +20,8 @@ export default function TrendChart({ data }: { data: Trend }) {
           </li>
         ))}
       </ul>
-      <div className="h-52" aria-hidden>
-        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 400, height: 208 }}>
+      <div className="h-52 overflow-hidden" aria-hidden>
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 260, height: 208 }}>
           <BarChart accessibilityLayer={false} data={rows} margin={{ top: 4, right: 0, bottom: 0, left: -22 }} barGap={2} barCategoryGap="26%">
             <CartesianGrid vertical={false} stroke="#efeeea" />
             <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: "#676663" }} interval="preserveStartEnd" />
@@ -38,7 +38,8 @@ export default function TrendChart({ data }: { data: Trend }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+        <table>
         <caption>Drawings submitted, approved and issued per week</caption>
         <thead>
           <tr>
@@ -58,7 +59,8 @@ export default function TrendChart({ data }: { data: Trend }) {
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
     </div>
   );
 }
