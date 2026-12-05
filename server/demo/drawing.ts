@@ -108,10 +108,9 @@ export async function demoDrawing(s: DemoSheet): Promise<Uint8Array> {
 
   if (s.revision > 0) {
     const cx = cut[1]! + 3;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      page.drawEllipse({ x: cx + Math.cos(a) * 46, y: y0 + 64 + Math.sin(a) * 58, xScale: 13, yScale: 13, borderWidth: 0.9, borderColor: red });
-    }
+    const at = (i: number) => `${(52 * Math.cos((i / 14) * Math.PI * 2)).toFixed(1)} ${(66 * Math.sin((i / 14) * Math.PI * 2)).toFixed(1)}`;
+    const cloud = `M ${at(0)} ${Array.from({ length: 14 }, (_, i) => `A 14 14 0 0 1 ${at(i + 1)}`).join(" ")}`;
+    page.drawSvgPath(cloud, { x: cx, y: y0 + 78, borderWidth: 1, borderColor: red });
     page.drawSvgPath("M 0 16 L 9 0 L 18 16 Z", { x: cx + 52, y: y0 + 148, borderWidth: 1, borderColor: red });
     label(String(s.revision), cx + 58.5, y0 + 134.5, 8, bold, red);
   }

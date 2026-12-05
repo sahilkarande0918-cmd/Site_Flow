@@ -197,7 +197,7 @@ async function seedMainProject(tx: Tx, w: DemoWorkspace, now: Date) {
     const steps = history(i, p, r);
     // Anchor the last change of owner to the planned waiting time, then walk outwards from there.
     let k = steps.length - 1;
-    while (k > 0 && steps[k]!.owner === steps[k - 1]!.owner) k--;
+    while (k > 0 && steps[k]!.owner === steps[k - 1]!.owner && !["submit", "request_changes"].includes(steps[k]!.action)) k--;
     const at: number[] = [];
     at[k] = now.getTime() - i.waiting * DAY;
     for (let j = k + 1; j < steps.length; j++) at[j] = at[k]! + (i.waiting * DAY * (j - k) * 0.8) / (steps.length - k);

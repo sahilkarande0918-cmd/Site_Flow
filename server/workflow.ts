@@ -94,6 +94,7 @@ export async function loadCtx(tx: Pick<Tx, "select">, actor: Actor, item: WorkIt
   } satisfies Ctx;
 }
 
+const NEW_DUTY = ["assign", "reassign", "reopen", "submit", "request_changes"];
 type Move = {
   action: string;
   to: Status;
@@ -112,7 +113,8 @@ export async function move(tx: Tx, actor: Actor, item: WorkItem, m: Move): Promi
       ...m.set,
       status: m.to,
       ownerId,
-      ownerSince: ownerId !== item.ownerId || m.to === "awaiting_ack" ? now : item.ownerSince,
+      // The clock restarts with every new duty, also when the Architect submits a drawing to themself.
+      ownerSince: ownerId !== item.ownerId || NEW_DUTY.includes(m.action) ? now : item.ownerSince,
       stageSince: m.to !== item.status ? now : item.stageSince,
       version: sql`${workItems.version} + 1`,
       updatedAt: now,

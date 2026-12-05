@@ -57,7 +57,7 @@ const delayed = (a: Actor): Column[] => [...ITEM_COLS.slice(0, 2), { label: "Wit
 async function progress(a: Actor, _p: ReportParams, r: Range): ReturnType<Def["build"]> {
   const [m, ops, w, top, next] = await Promise.all([metrics(a), operations(db, a.projectId, r.from, r.to), workload(a), bottlenecks(a, 8), upcoming(a, 15)]);
   return {
-    intro: describeProject(m, ops, r.label, []),
+    intro: describeProject(m, ops, `the period ${r.label}`, []),
     summary: [
       { label: "Drawings", value: String(m.drawings) },
       { label: "Approved", value: `${m.approved}` },

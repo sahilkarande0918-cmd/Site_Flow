@@ -212,6 +212,16 @@ describe("guards", () => {
     await act(also(w.as.pm), id!, "sign_off");
     expect((await item(id!)).status).toBe("awaiting_issue");
   });
+  it("the waiting clock restarts when the Architect submits their own drawing for review", async () => {
+    const [id] = (await createItems(w.as.pm, createInput.parse({ template: "architectural", title: "Own review", discipline: "ARC", assigneeId: w.people.architect }))).map((i) => i.id);
+    await act(w.as.architect, id!, "acknowledge");
+    await uploadDrawing(w.as.architect, id!);
+    await db.update(workItems).set({ ownerSince: new Date(0) }).where(eq(workItems.id, id!));
+    await act(w.as.architect, id!, "submit");
+    const i = await item(id!);
+    expect(i.ownerId).toBe(w.people.architect);
+    expect(Date.now() - i.ownerSince.getTime()).toBeLessThan(60_000);
+  });
   it("finished work leaves no pending reminder", async () => {
     const pending = await db.select().from(jobs).where(and(eq(jobs.workItemId, str), eq(jobs.status, "pending")));
     expect(pending.filter((j) => j.type !== "ref_ack")).toEqual([]);

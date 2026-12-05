@@ -148,8 +148,9 @@ function explain(label: string, late: number, waiting: number, owner: string | n
   const groups = (Object.keys(DISCIPLINE_LABEL) as Discipline[])
     .map((d) => [d, blocks.filter((b) => b === d).length] as const)
     .filter(([, n]) => n)
-    .map(([d, n]) => plural(n, `${{ ARC: "architectural", STR: "structural", MEP: "MEP" }[d]} drawing`));
-  return `${first} and blocks ${groups.join(" and ")}.`;
+    .map(([d, n]) => `${n} ${{ ARC: "architectural", STR: "structural", MEP: "MEP" }[d]}`);
+  const list = groups.length > 1 ? `${groups.slice(0, -1).join(", ")} and ${groups.at(-1)}` : groups[0];
+  return `${first} and blocks ${list} ${blocks.length === 1 ? "drawing" : "drawings"}.`;
 }
 
 /** The whole dependency picture for the graph view, limited to one tower and floor area to stay readable. */

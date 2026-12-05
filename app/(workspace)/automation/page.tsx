@@ -75,7 +75,9 @@ export default async function Automation({ searchParams }: { searchParams: Searc
                       {label}
                     </Link>
                   ) : (
-                    <span className="text-[13px] text-muted">Whole project</span>
+                    <Link href={j.payload.transmittalId ? `/transmittals/${j.payload.transmittalId}` : j.payload.meetingId ? `/meetings/${j.payload.meetingId}` : "/overview"} className="text-[13px] text-muted hover:underline">
+                      {j.payload.transmittalId ? "Open transmittal" : j.payload.meetingId ? "Open meeting" : "Whole project"}
+                    </Link>
                   )}
                 </span>
                 <span className="text-[13px] text-muted">

@@ -22,7 +22,7 @@ test("a drawing travels from creation to site, comes back with a problem, and is
   await test.step("1. PM sees the bottleneck and follows up", async () => {
     await expect(page.getByRole("heading", { name: "Skyline Residences" })).toBeVisible();
     await page
-      .getByRole("link", { name: /SKY-T1-L02-STR-0018 is overdue by 4 days and blocks 1 structural drawing and 4 MEP drawings/ })
+      .getByRole("link", { name: /SKY-T1-L02-STR-0018 is overdue by 4 days and blocks 1 structural and 4 MEP drawings/ })
       .click();
     await said(page, "5 other drawings");
     await page.getByRole("button", { name: "Follow up" }).click();

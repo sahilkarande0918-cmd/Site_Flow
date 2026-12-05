@@ -100,11 +100,11 @@ export default async function FrontPage() {
                   No acknowledgement after a day, a deadline in two days, a review that has waited too long: the person
                   is reminded, then the Project Manager is told. Nobody is reminded twice for the same thing.
                 </p>
-                <ul className="mt-6 flex flex-wrap gap-2">
+                <div className="mt-6 flex flex-wrap gap-2">
                   <Badge>After 24 hours: reminder</Badge>
                   <Badge tone="pending">2 days before: deadline</Badge>
                   <Badge tone="overdue">Overdue: escalation</Badge>
-                </ul>
+                </div>
               </article>
               <article className="rounded-card bg-card p-7 lg:col-span-4">
                 <h3 className="text-xl font-semibold">Keep your Excel register</h3>

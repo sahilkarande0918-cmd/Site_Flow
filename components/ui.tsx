@@ -78,7 +78,7 @@ export function Badge({ tone = "neutral", className, ...p }: ComponentProps<"spa
 }
 export const StatusBadge = ({ status }: { status: Status }) => <Badge tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</Badge>;
 
-const FACES = ["bg-[#a3805c]", "bg-[#5f5c55]", "bg-[#b08a52]", "bg-[#8b7f70]", "bg-[#7a5a4a]"];
+const FACES = ["bg-[#86643f]", "bg-[#5f5c55]", "bg-[#8a6730]", "bg-[#736858]", "bg-[#7a5a4a]"];
 export function Avatar({ name, size = 28, className }: { name: string; size?: number; className?: string }) {
   const n = [...name].reduce((a, c) => (a * 4 + c.charCodeAt(0)) % 9973, 1);
   return (
