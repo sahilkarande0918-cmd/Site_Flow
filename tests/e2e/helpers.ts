@@ -55,3 +55,19 @@ export async function isClosed(page: Page, path: string) {
 }
 export const noOverflow = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+/** A drawing is really on the sheet: the page has dark lines, not just a loading sign that went away. */
+export const drawn = (page: Page) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const c = document.querySelector("canvas");
+          if (!c || c.width <= 300) return 0;
+          const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 28) if (d[i + 3]! && d[i]! < 150) n++;
+          return n;
+        }),
+      { timeout: 20_000, message: "the drawing is visible" },
+    )
+    .toBeGreaterThan(200);

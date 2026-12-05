@@ -1,5 +1,5 @@
 import { devices, expect, test } from "@playwright/test";
-import { BASE, login, noOverflow, openDrawing, said, switchTo, uploadSample } from "./helpers";
+import { BASE, drawn, login, noOverflow, openDrawing, said, switchTo, uploadSample } from "./helpers";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -76,7 +76,7 @@ test("a drawing travels from creation to site, comes back with a problem, and is
     const id = await openDrawing(page, "Clubhouse slab");
     await page.goto(`/drawings/${id}/review`);
     const sheet = page.getByRole("img", { name: "Page 1" });
-    await expect(page.getByRole("status", { name: "Opening the drawing" })).toBeHidden();
+    await drawn(page);
     // A slow connection: the second comment is started while the first is still being saved, and must not be lost.
     await page.route("**/comments", async (r) => {
       await new Promise((f) => setTimeout(f, 1500));
@@ -156,7 +156,7 @@ test("a drawing travels from creation to site, comes back with a problem, and is
     await said(site, "Current, controlled");
     await expect(site.getByText("Beam depth conflicts")).toBeHidden();
     await site.goto(`/drawings/${id}/view`);
-    await expect(site.getByRole("status", { name: "Opening the drawing" })).toBeHidden({ timeout: 20_000 });
+    await drawn(site);
     await noOverflow(site);
     await site.goto(`/drawings/${id}`);
     await site.getByRole("button", { name: "Start execution" }).click();

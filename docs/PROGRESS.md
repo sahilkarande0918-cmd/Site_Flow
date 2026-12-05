@@ -68,6 +68,9 @@ phone), no WCAG A or AA finding in an axe scan of 20 screens, measurements in `d
 
 ## Traps already met
 
+- Inside Next.js, `fetch(new Request(url, { body }))` sends the body in chunks without a length, and S3 answers 501. Every
+  stamped copy failed on the live site while the storage script passed, because the script runs outside Next.js. Use
+  `fetch(url, { body })`. Tests now check that lines are visible on the sheet, not that the loading sign is gone.
 - `neon deploy` and `neon env pull` write the live database address into `.env.local`. Local work would then change live
   data. Use `--no-env-pull`. Live values belong in `.env.vercel`.
 - A local database answers instantly and hides timing mistakes. A comment started while the previous one was being saved

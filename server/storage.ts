@@ -72,23 +72,35 @@ const aws = () =>
   });
 const objectUrl = (key: string) =>
   `${env.S3_ENDPOINT!.replace(/\/$/, "")}/${env.S3_BUCKET}/${key.split("/").map(encodeURIComponent).join("/")}`;
-async function presign(method: "GET" | "PUT", key: string, ttl: number, query: Record<string, string> = {}) {
+async function presign(method: "GET" | "PUT" | "DELETE", key: string, ttl: number, query: Record<string, string> = {}) {
   const url = new URL(objectUrl(key));
   url.searchParams.set("X-Amz-Expires", String(ttl));
   for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
   return (await aws().sign(url, { method, aws: { signQuery: true } })).url;
 }
-async function s3(method: string, key: string, body?: Uint8Array, mime?: string) {
-  const res = await aws().fetch(objectUrl(key), {
-    method,
-    body: body as BodyInit | undefined,
-    headers: mime ? { "content-type": mime } : undefined,
-  });
-  if (!res.ok && !(method === "DELETE" && res.status === 404)) {
-    console.error(`Storage ${method} ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
-    throw new AppError(res.status === 404 ? "The uploaded file was not found in storage." : "File storage is unavailable.", 502, "storage");
+/**
+ * A plain fetch on a signed address. Passing a signed Request object instead would make Next.js send the body in chunks
+ * without a length, which S3 refuses with 501.
+ */
+async function s3(method: "GET" | "PUT" | "DELETE", key: string, body?: Uint8Array, mime?: string) {
+  const url = await presign(method, key, 120);
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, {
+      method,
+      body: body as BodyInit | undefined,
+      headers: mime ? { "content-type": mime } : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(45_000),
+    }).catch((e: Error) => e);
+    const status = res instanceof Error ? 0 : res.status;
+    if (!(res instanceof Error) && (res.ok || (method === "DELETE" && status === 404))) return res;
+    if (attempt < 3 && [0, 429, 500, 502, 503, 504].includes(status)) {
+      await new Promise((r) => setTimeout(r, attempt * 400));
+      continue;
+    }
+    console.error(`Storage ${method} ${status}: ${(res instanceof Error ? res.message : await res.text().catch(() => "")).slice(0, 300)}`);
+    throw new AppError(status === 404 ? "The uploaded file was not found in storage." : "File storage is unavailable.", 502, "storage");
   }
-  return res;
 }
 const bucket: StorageProvider = {
   putUrl: (k) => presign("PUT", k, UPLOAD_TTL),
