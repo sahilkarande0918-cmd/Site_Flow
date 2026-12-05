@@ -29,7 +29,7 @@ controlled copy.
 
 ## Run it
 
-You need Node.js 22 or newer. No other account or installation is required.
+You need Node.js 24. No other account or installation is required.
 
 ```
 npm install
