@@ -32,7 +32,7 @@ owner's machine only, the repository is public).
 | Meetings: automatic agenda, notes, decisions, actions, minutes PDF | `server/meetings.ts` | Done |
 | Business impact with client baseline | `server/analytics.ts` | Done |
 | Settings, members, policies, system health, audit log | `server/settings.ts` | Done |
-| Docker self-hosting, CI workflow | `docker-compose.yml`, `.github/workflows/ci.yml` | Docker stack run successfully, CI file not yet seen passing on GitHub |
+| Docker self-hosting, CI workflow | `docker-compose.yml`, `.github/workflows/ci.yml` | Docker stack run successfully, all checks pass on GitHub Actions |
 
 Evidence: 73 unit and integration tests on real PostgreSQL, 18 browser tests on a production build (desktop, tablet,
 phone), no WCAG A or AA finding in an axe scan of 20 screens, measurements in `docs/PERFORMANCE.md`.
