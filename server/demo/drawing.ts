@@ -52,7 +52,7 @@ export async function demoDrawing(s: DemoSheet): Promise<Uint8Array> {
   const ox = 110;
   const oy = 130;
   const bays = [130, 110, 150, 120, 130];
-  const rows = [130, 150, 130];
+  const rows = [165, 185, 165];
   const xs = bays.reduce((a, b) => [...a, a.at(-1)! + b], [ox]);
   const ys = rows.reduce((a, b) => [...a, a.at(-1)! + b], [oy]);
   const [x0, x1, y0, y1] = [xs[0]!, xs.at(-1)!, ys[0]!, ys.at(-1)!];
@@ -88,11 +88,14 @@ export async function demoDrawing(s: DemoSheet): Promise<Uint8Array> {
   const cut = [xs[1]!, xs[2]! + 20 + shift, xs[3]!, xs[4]! - 18];
   for (const x of cut) {
     wall(x, y0, x, corridor);
-    wall(x + (r() > 0.5 ? 24 : -20), corridor + 48, x + (r() > 0.5 ? 24 : -20), y1);
+    const up = x + (r() > 0.5 ? 24 : -20);
+    wall(up, corridor + 48, up, y1);
   }
   const rooms = ["LIVING", "BEDROOM 1", "KITCHEN", "BEDROOM 2", "BALCONY"];
-  [x0, ...cut].forEach((x, i) => label(rooms[i]!, x + 18, y0 + 60, 7.5, font, isArc ? black : grey));
-  label("CORRIDOR", (x0 + x1) / 2 - 20, corridor + 20, 7.5, font, isArc ? black : grey);
+  if (isArc) {
+    [x0, ...cut].forEach((x, i) => label(rooms[i]!, x + 18, y0 + 60, 8.5));
+    label("CORRIDOR", (x0 + x1) / 2 - 20, corridor + 20, 8.5);
+  }
 
   if (isArc)
     for (const x of [x0, ...cut]) {
@@ -158,7 +161,7 @@ function drawStructure(page: PDFPage, xs: number[], ys: number[], rev: number, l
     }),
   );
   for (let i = 0; i < xs.length - 1; i++)
-    for (let j = 0; j < ys.length - 1; j++) label(`S${i + j * 5 + 1}  150 THK`, xs[i]! + 34, ys[j]! + 68, 7);
+    for (let j = 0; j < ys.length - 1; j++) label(`S${i + j * 5 + 1}  150 THK`, xs[i]! + 34, ys[j]! + 82, 8);
 }
 function drawServices(page: PDFPage, service: string, xs: number[], ys: number[], corridor: number, r: () => number, rev: number, label: Label) {
   const run = (x1: number, y1: number, x2: number, y2: number, t = 1.3, dash?: number[]) =>

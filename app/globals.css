@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #e9e8e5;
+  --color-workspace: #f7f6f3;
+  --color-card: #ffffff;
+  --color-ink: #111111;
+  --color-ink-hover: #292929;
+  --color-text: #1c1c1c;
+  /* One step darker than the brief's #797875 so small text keeps a 4.5:1 contrast on the ivory workspace. */
+  --color-muted: #676663;
+  --color-line: #e5e4df;
+  --color-fill: #efeeea;
+  --color-sand: #ddb98e;
+  --color-sand-soft: #f0e0ce;
+  --color-approved: #dceccf;
+  --color-approved-ink: #3f6434;
+  --color-pending: #f3dfc5;
+  --color-pending-ink: #7a5122;
+  --color-overdue: #f3d5d1;
+  --color-overdue-ink: #9c3f35;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 20px;
+  --radius-panel: 28px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 0.55s var(--ease-out-soft) both;
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-grow: grow 0.9s var(--ease-out-soft) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+  html {
+    background: var(--color-canvas);
+    color: var(--color-text);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  button,
+  [role="button"],
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-sand);
+  }
+  /* Phones zoom into smaller inputs on focus, so text fields never go below 16px there. */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-text transition-colors placeholder:text-muted hover:border-[#cfcdc6] focus:border-ink focus:outline-none disabled:bg-fill disabled:text-muted;
+  }
+  textarea.field {
+    @apply h-auto min-h-24 py-2.5 leading-relaxed;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236a6966' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+  }
+  .stagger > * {
+    animation: var(--animate-rise);
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 0.15s;
+  }
+  .stagger > :nth-child(n + 5) {
+    animation-delay: 0.2s;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scroll-x {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cfcdc6 transparent;
+  }
+  .no-bar {
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

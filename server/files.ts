@@ -430,3 +430,17 @@ export async function attachRfiPhotos(tx: Tx, actor: Actor, rfiId: string, ids: 
     .returning({ id: files.id });
   if (rows.length !== new Set(ids).size) throw new AppError("One of the photographs did not upload. Remove it and try again.");
 }
+
+/** The file to open for a revision: the stamped copy once it is locked, the original for internal comparison. */
+export async function revisionFileUrl(actor: Actor, revisionId: string, o: { original: boolean; inline: boolean }) {
+  const [row] = await db
+    .select({ rev: revisions, item: workItems })
+    .from(revisions)
+    .innerJoin(workItems, eq(workItems.id, revisions.workItemId))
+    .where(and(eq(revisions.id, revisionId), visibleItems(actor)));
+  if (!row?.rev.fileId || !revisionVisible(actor, row.item, row.rev, await revisionGrants(actor, row.item.id)))
+    throw notFound("This revision");
+  const stamped =
+    row.rev.lockedAt && !(o.original && actor.role !== "contractor") ? await ensureControlledCopy(revisionId) : null;
+  return fileUrl(actor, stamped ?? row.rev.fileId, o.inline);
+}

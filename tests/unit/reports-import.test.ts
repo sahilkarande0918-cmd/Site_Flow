@@ -9,7 +9,8 @@ import { checkImport, commitImport, guessMapping, importTemplate, matchFiles, re
 import { riskScore, downstream } from "@/server/insights";
 import { addRevision } from "@/server/files";
 import { buildReport, exportRegisterFile, exportReport, minutesPdf, type ReportType, REPORTS, reportsFor, transmittalPdf } from "@/server/reports";
-import { registerQuery } from "@/server/register";
+import { listMeetings } from "@/server/meetings";
+import { listRegister, registerQuery } from "@/server/register";
 import { globalSearch } from "@/server/search";
 import { bulkUpdate } from "@/server/workflow";
 import { DEFAULT_SETTINGS, OPEN_DESIGN, ROLES } from "@/lib/domain";
@@ -30,6 +31,14 @@ describe("figures match the database (23)", () => {
     const m = await metrics(w.as.pm);
     const overdue = rows.filter((i) => i.dueDate && i.dueDate < today && OPEN_DESIGN.includes(i.status)).length;
     expect(m).toMatchObject({ items: 150, drawings: rows.filter((i) => i.drawingNumber).length, overdue, inReview: rows.filter((i) => ["awaiting_review", "under_review", "resubmitted"].includes(i.status)).length, approved: rows.filter((i) => i.approvedAt && i.drawingNumber).length });
+    // Row flags and totals come from the same expression and must agree.
+    const list = (await listRegister(w.as.pm, registerQuery.parse({ size: 100 }))).rows.concat((await listRegister(w.as.pm, registerQuery.parse({ size: 100, page: 2 }))).rows);
+    expect(list).toHaveLength(150);
+    expect(list.filter((x) => x.blocked).length).toBe(m.blocked);
+    expect(m.blocked).toBeGreaterThan(10);
+    expect(list.find((x) => x.label === "SKY-T1-L02-MEP-EL-0042")!.blocked).toBe(true);
+    expect(list.filter((x) => x.overdue).length).toBe(overdue);
+    expect((await listMeetings(w.as.pm)).map((x) => [x.actions, x.open])).toEqual([[0, 0], [3, 3], [2, 0]]);
     const r = await buildReport(w.as.pm, "overdue", {});
     expect(r.summary[0]).toEqual({ label: "Overdue", value: String(overdue) });
     expect(r.tables[0]!.rows).toHaveLength(overdue);

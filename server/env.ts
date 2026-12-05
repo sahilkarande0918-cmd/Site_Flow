@@ -21,6 +21,7 @@ const schema = z.object({
   APP_URL: opt.transform((v) => (v ?? "http://localhost:3000").replace(/\/$/, "")),
   DEMO_MODE: bool(false),
   DEMO_TTL_HOURS: int(72),
+  DEMO_WORKSPACES_PER_HOUR: int(30),
   SESSION_SECRET: opt,
   STORAGE_PROVIDER: opt.transform((v) => v ?? "local").pipe(z.enum(["local", "s3"])),
   LOCAL_STORAGE_DIR: opt.transform((v) => v ?? ".data/storage"),

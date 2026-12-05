@@ -17,7 +17,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "demo:assets": "tsx scripts/generate-demo-drawings.ts",
-    "perf": "tsx scripts/perf.ts"
+    "perf": "tsx scripts/perf.ts",
+    "enquiries": "tsx scripts/enquiries.ts"
   },
   "dependencies": {
     "@tanstack/react-table": "^9.3.1",

@@ -53,31 +53,32 @@ function skeleton(): Raw[] {
   const add = (key: string, d: Discipline, pkg: string, tower: string, floor: string, type: string, title: string, deps: string[], stage: number, service: string | null = null) =>
     out.push({ key, template: ({ ARC: "architectural", STR: "structural", MEP: "mep" } as const)[d], discipline: d, service, pkg, tower, floor, type, title, dependsOn: deps, stage });
   TOWERS.forEach((t, ti) => {
-    add(`${t}-elev`, "ARC", "ARC-D", t, "ALL", "Elevation", `Tower ${t} front and side elevations`, [], 0);
-    add(`${t}-sect`, "ARC", "ARC-D", t, "ALL", "Section", `Tower ${t} building sections`, [], 0);
-    add(`${t}-raft`, "STR", "STR-F", t, "B1", "Foundation", `Tower ${t} raft foundation plan`, [`${t}-sect`], 0);
-    add(`${t}-pile`, "STR", "STR-F", t, "B1", "Foundation", `Tower ${t} pile layout`, [`${t}-sect`], 0);
-    add(`${t}-lift`, "STR", "STR-F", t, "ALL", "Core", `Tower ${t} lift core and shear walls`, [`${t}-sect`], 1);
-    add(`${t}-stair`, "STR", "STR-F", t, "ALL", "Staircase", `Tower ${t} staircase reinforcement`, [`${t}-lift`], 1);
-    add(`${t}-riser`, "MEP", "MEP-EL", t, "ALL", "Riser", `Tower ${t} electrical riser diagram`, [`${t}-sect`], 1, "EL");
-    add(`${t}-stack`, "MEP", "MEP-PL", t, "ALL", "Riser", `Tower ${t} plumbing stack diagram`, [`${t}-sect`], 1, "PL");
-    add(`${t}-shaft`, "MEP", "MEP-ME", t, "ALL", "Riser", `Tower ${t} ventilation shaft details`, [`${t}-sect`], 2, "ME");
+    const name = `Tower ${t.slice(1)}`;
+    add(`${t}-elev`, "ARC", "ARC-D", t, "ALL", "Elevation", `${name} front and side elevations`, [], 0);
+    add(`${t}-sect`, "ARC", "ARC-D", t, "ALL", "Section", `${name} building sections`, [], 0);
+    add(`${t}-raft`, "STR", "STR-F", t, "B1", "Foundation", `${name} raft foundation plan`, [`${t}-sect`], 0);
+    add(`${t}-pile`, "STR", "STR-F", t, "B1", "Foundation", `${name} pile layout`, [`${t}-sect`], 0);
+    add(`${t}-lift`, "STR", "STR-F", t, "ALL", "Core", `${name} lift core and shear walls`, [`${t}-sect`], 1);
+    add(`${t}-stair`, "STR", "STR-F", t, "ALL", "Staircase", `${name} staircase reinforcement`, [`${t}-lift`], 1);
+    add(`${t}-riser`, "MEP", "MEP-EL", t, "ALL", "Riser", `${name} electrical riser diagram`, [`${t}-sect`], 1, "EL");
+    add(`${t}-stack`, "MEP", "MEP-PL", t, "ALL", "Riser", `${name} plumbing stack diagram`, [`${t}-sect`], 1, "PL");
+    add(`${t}-shaft`, "MEP", "MEP-ME", t, "ALL", "Riser", `${name} ventilation shaft details`, [`${t}-sect`], 2, "ME");
     FLOORS.forEach((f, fi) => {
       const c = `${t}-${f}`;
       const s = (fi + ti * 1.4) * 0.72; // Tower 2 follows Tower 1
       const n = floorName(f);
-      add(`${c}-plan`, "ARC", "ARC-P", t, f, "Floor plan", `Tower ${t} ${n} floor plan`, [], s);
-      add(`${c}-rcp`, "ARC", "ARC-P", t, f, "Ceiling plan", `Tower ${t} ${n} floor ceiling plan`, [`${c}-plan`], s + 0.5);
-      add(`${c}-door`, "ARC", "ARC-D", t, f, "Schedule", `Tower ${t} ${n} floor door and window schedule`, [`${c}-plan`], s + 0.6);
-      add(`${c}-toil`, "ARC", "ARC-D", t, f, "Detail", `Tower ${t} ${n} floor toilet and kitchen details`, [`${c}-plan`], s + 0.8);
-      add(`${c}-col`, "STR", "STR-S", t, f, "Column layout", `Tower ${t} ${n} floor column layout`, [`${c}-plan`], s + 0.7);
-      add(`${c}-slab`, "STR", "STR-S", t, f, "Slab layout", `Tower ${t} ${n} floor slab and beam layout`, [`${c}-plan`], s + 0.9);
-      add(`${c}-beam`, "STR", "STR-S", t, f, "Reinforcement", `Tower ${t} ${n} floor beam reinforcement`, [`${c}-slab`], s + 1.3);
-      add(`${c}-light`, "MEP", "MEP-EL", t, f, "Lighting", `Tower ${t} ${n} floor lighting layout`, [`${c}-slab`, `${c}-rcp`], s + 1.5, "EL");
-      add(`${c}-power`, "MEP", "MEP-EL", t, f, "Power", `Tower ${t} ${n} floor power and data layout`, [`${c}-plan`], s + 1.2, "EL");
-      add(`${c}-water`, "MEP", "MEP-PL", t, f, "Water supply", `Tower ${t} ${n} floor water supply layout`, [`${c}-slab`], s + 1.6, "PL");
-      add(`${c}-drain`, "MEP", "MEP-PL", t, f, "Drainage", `Tower ${t} ${n} floor drainage layout`, [`${c}-slab`], s + 1.6, "PL");
-      add(`${c}-vent`, "MEP", "MEP-ME", t, f, "Ventilation", `Tower ${t} ${n} floor ventilation layout`, [`${c}-slab`], s + 1.8, "ME");
+      add(`${c}-plan`, "ARC", "ARC-P", t, f, "Floor plan", `${name} ${n} floor plan`, [], s);
+      add(`${c}-rcp`, "ARC", "ARC-P", t, f, "Ceiling plan", `${name} ${n} floor ceiling plan`, [`${c}-plan`], s + 0.5);
+      add(`${c}-door`, "ARC", "ARC-D", t, f, "Schedule", `${name} ${n} floor door and window schedule`, [`${c}-plan`], s + 0.6);
+      add(`${c}-toil`, "ARC", "ARC-D", t, f, "Detail", `${name} ${n} floor toilet and kitchen details`, [`${c}-plan`], s + 0.8);
+      add(`${c}-col`, "STR", "STR-S", t, f, "Column layout", `${name} ${n} floor column layout`, [`${c}-plan`], s + 0.7);
+      add(`${c}-slab`, "STR", "STR-S", t, f, "Slab layout", `${name} ${n} floor slab and beam layout`, [`${c}-plan`], s + 0.9);
+      add(`${c}-beam`, "STR", "STR-S", t, f, "Reinforcement", `${name} ${n} floor beam reinforcement`, [`${c}-slab`], s + 1.3);
+      add(`${c}-light`, "MEP", "MEP-EL", t, f, "Lighting", `${name} ${n} floor lighting layout`, [`${c}-slab`, `${c}-rcp`], s + 1.5, "EL");
+      add(`${c}-power`, "MEP", "MEP-EL", t, f, "Power", `${name} ${n} floor power and data layout`, [`${c}-plan`], s + 1.2, "EL");
+      add(`${c}-water`, "MEP", "MEP-PL", t, f, "Water supply", `${name} ${n} floor water supply layout`, [`${c}-slab`], s + 1.6, "PL");
+      add(`${c}-drain`, "MEP", "MEP-PL", t, f, "Drainage", `${name} ${n} floor drainage layout`, [`${c}-slab`], s + 1.6, "PL");
+      add(`${c}-vent`, "MEP", "MEP-ME", t, f, "Ventilation", `${name} ${n} floor ventilation layout`, [`${c}-slab`], s + 1.8, "ME");
     });
   });
   const tasks: [string, Discipline, string, string, number][] = [

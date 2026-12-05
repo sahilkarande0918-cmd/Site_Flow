@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import type { z } from "zod";
 import { type Actor, requireActor } from "@/server/auth/session";
+import { deliverEmails } from "@/server/automation/run";
 import { env } from "@/server/env";
 import { AppError, forbidden, fromDatabase } from "@/server/errors";
 import { rateLimit } from "@/server/rate-limit";
@@ -48,6 +49,9 @@ export function route<S extends z.ZodType = z.ZodType<undefined>, P = Record<str
         body = r.data;
       }
       const out = await fn({ actor, body: body as z.infer<S>, params: await params, req });
+      // Emails about what just happened go out right after the reply. Anything missed is sent by the scheduler.
+      if (write)
+        after(() => deliverEmails({ projectId: actor.projectId }).catch((e) => console.error("Email delivery", e)));
       return out instanceof Response ? out : NextResponse.json(out ?? { ok: true });
     } catch (e) {
       return errorResponse(e);

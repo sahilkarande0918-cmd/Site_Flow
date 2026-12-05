@@ -185,8 +185,8 @@ export async function listMeetings(a: Actor) {
       scheduledAt: meetings.scheduledAt,
       location: meetings.location,
       status: meetings.status,
-      actions: sql<number>`(select count(*)::int from meeting_entries e where e.meeting_id = ${meetings.id} and e.kind = 'action' ${a.role === "contractor" ? sql`and e.owner_id = ${a.userId}` : sql``})`,
-      open: sql<number>`(select count(*)::int from meeting_entries e where e.meeting_id = ${meetings.id} and e.kind = 'action' and e.done_at is null ${a.role === "contractor" ? sql`and e.owner_id = ${a.userId}` : sql``})`,
+      actions: sql<number>`(select count(*)::int from meeting_entries e where e.meeting_id = ${meetings}.id and e.kind = 'action' ${a.role === "contractor" ? sql`and e.owner_id = ${a.userId}` : sql``})`,
+      open: sql<number>`(select count(*)::int from meeting_entries e where e.meeting_id = ${meetings}.id and e.kind = 'action' and e.done_at is null ${a.role === "contractor" ? sql`and e.owner_id = ${a.userId}` : sql``})`,
       points: sql<number>`(select coalesce(sum(jsonb_array_length(s->'items')), 0)::int from jsonb_array_elements(${meetings.agenda}) s)`,
     })
     .from(meetings)

@@ -14,9 +14,11 @@ export const isOpenDesign = sql`${workItems.status} in (${list(OPEN_DESIGN)})`;
 export const isInReview = sql`${workItems.status} in (${list(IN_REVIEW)})`;
 export const overdueSql = (today: string) => sql<boolean>`(${workItems.dueDate} < ${today} and ${isOpenDesign})`;
 /** Waiting for another drawing that is neither released nor shared for design. */
-export const blockedSql = sql<boolean>`(${workItems.status} in ('draft','awaiting_ack','assigned','in_progress','waiting_info') and exists (
+// Written as work_items.id on purpose: inside a one-table select the query builder shortens ${workItems.id} to "id",
+// which a subquery with its own id column would then misread.
+export const blockedSql = sql<boolean>`(${workItems.status} in ('awaiting_ack','assigned','in_progress','waiting_info') and exists (
   select 1 from work_item_dependencies d join work_items u on u.id = d.depends_on_id
-  where d.work_item_id = ${workItems.id} and ${unreleased(sql`u`)}))`;
+  where d.work_item_id = ${workItems}.id and ${unreleased(sql`u`)}))`;
 export function unreleased(alias: SQL) {
   return sql`(${alias}.released_revision_id is null and ${alias}.shared_for_design_at is null
     and ${alias}.status not in ('final_locked','awaiting_issue','issued','execution','completed','cancelled'))`;

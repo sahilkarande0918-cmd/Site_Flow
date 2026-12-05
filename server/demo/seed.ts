@@ -30,6 +30,7 @@ import {
 } from "@/server/db";
 import { remindersFor } from "@/server/automation/schedule";
 import { env } from "@/server/env";
+import { refreshAgenda } from "@/server/meetings";
 import { storage } from "@/server/storage";
 import { DEFAULT_PREFS, DEFAULT_SETTINGS, type Role, type Status } from "@/lib/domain";
 import { addDays, todayIn, weekdayOf, zoned } from "@/lib/time";
@@ -62,6 +63,16 @@ export type DemoWorkspace = { orgId: string; projectId: string; people: Record<R
 
 /** Creates one isolated organisation with the full demo project. Everything is dated relative to now. */
 export async function createDemoWorkspace(now = new Date()): Promise<DemoWorkspace> {
+  const w = await createRecords(now);
+  // The next meeting's agenda is written the same way the scheduler writes it, from the records just created.
+  await db.transaction(async (tx) => {
+    const [p] = await tx.select().from(projects).where(eq(projects.id, w.projectId));
+    const [m] = await tx.select().from(meetings).where(and(eq(meetings.projectId, w.projectId), eq(meetings.status, "scheduled")));
+    await refreshAgenda(tx, p!, m!);
+  });
+  return w;
+}
+function createRecords(now: Date): Promise<DemoWorkspace> {
   return db.transaction(async (tx) => {
     // Historic transmittals and locked revisions are written as finished records. See drizzle/0001_integrity.sql.
     await tx.execute(sql`set local siteflow.maintenance = 'on'`);
@@ -191,6 +202,7 @@ async function seedMainProject(tx: Tx, w: DemoWorkspace, now: Date) {
     at[k] = now.getTime() - i.waiting * DAY;
     for (let j = k + 1; j < steps.length; j++) at[j] = at[k]! + (i.waiting * DAY * (j - k) * 0.8) / (steps.length - k);
     for (let j = k - 1; j >= 0; j--) at[j] = at[j + 1]! - steps[j + 1]!.gap * HOUR;
+    at.forEach((t, j) => (at[j] = officeHours(t, now)));
     const time = (j: number) => new Date(at[j]!);
     const last = steps.length - 1;
 
@@ -286,7 +298,7 @@ async function seedMainProject(tx: Tx, w: DemoWorkspace, now: Date) {
       startDate: todayIn(TZ, time(0)),
       dueDate: completed || approveIdx >= 0 ? todayIn(TZ, new Date((at[approveIdx] ?? at[last]!) + (r() - 0.25) * 4 * DAY)) : addDays(today, i.due),
       delayReason: i.delayReason ?? (i.status === "waiting_info" ? steps[last]!.reason : null),
-      progress: completed ? 100 : i.status === "execution" ? Math.round(15 + r() * 70) : 0,
+      progress: completed ? 100 : i.status === "execution" ? Math.round(3 + r() * 14) * 5 : 0,
       latestRevision: i.files >= 0 ? i.files : null,
       releasedRevisionId: null, // set after revisions exist
       sharedForDesignAt: i.shared && revIds.length ? time(Math.max(0, steps.findIndex((s) => s.action === "upload_revision"))) : null,
@@ -336,6 +348,12 @@ async function seedMainProject(tx: Tx, w: DemoWorkspace, now: Date) {
   await insertAll(tx, auditEvents, rows.events);
   await insertAll(tx, notifications, rows.notes);
   await tx.update(projects).set({ workItemSeq: plan.length, transmittalSeq: trs.length }).where(eq(projects.id, projectId));
+}
+/** Moves an instant into 9:00 to 19:00 of the same day, keeping the order, so the history reads like office work. */
+function officeHours(t: number, now: Date): number {
+  const start = zoned(todayIn(TZ, new Date(t)), "00:00", TZ).getTime();
+  const moved = start + 9 * HOUR + ((t - start) / DAY) * 10 * HOUR;
+  return moved < now.getTime() - 10 * 60_000 ? moved : t;
 }
 /** When the status held just before step j began. */
 function dwellStart(steps: Step[], at: number[], j: number): number {
