@@ -15,4 +15,5 @@ jobs:
       - env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           APP_URL: ${{ vars.APP_URL }}
-        run: curl -fsS --retry 3 --retry-all-errors -m 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron"
+        run: |
+          curl -fsS --retry 3 --retry-all-errors -m 90 -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron"
