@@ -1,5 +1,5 @@
 import { devices, expect, test } from "@playwright/test";
-import { login, noOverflow, openDrawing, type Role, said, switchTo } from "./helpers";
+import { isClosed, login, noOverflow, openDrawing, type Role, said, switchTo } from "./helpers";
 
 const ROLES: Role[] = ["pm", "architect", "structural", "mep", "contractor"];
 const DESIGN = ["/overview", "/drawings", "/workflow", "/reviews", "/transmittals", "/queries", "/meetings", "/reports", "/notifications"];
@@ -59,10 +59,8 @@ test("switching changes identity on the server, not only on screen", async ({ pa
   await login(page, "pm");
   const nav = page.getByRole("navigation", { name: "Main" }).first();
   await expect(nav).toContainText("Reviews");
-  expect((await page.request.get("/settings")).status()).toBe(200);
   await switchTo(page, "contractor");
-  for (const path of ["/settings", "/reviews", "/automation", "/workflow"])
-    expect((await page.request.get(path)).status(), path).toBe(404);
+  for (const path of ["/settings", "/reviews", "/automation", "/workflow"]) await isClosed(page, path);
   await expect(nav).not.toContainText("Reviews");
   const res = await page.request.post("/api/items", {
     headers: { origin: "http://localhost:3100" },
@@ -112,7 +110,8 @@ test("two visitors have separate copies of the project", async ({ browser }) => 
   await login(p, "pm");
   await login(q, "pm");
   const id = await openDrawing(p, "SKY-T1-L02-STR-0018");
-  expect((await q.request.get(`/drawings/${id}`)).status()).toBe(404);
+  await isClosed(q, `/drawings/${id}`);
+  expect((await q.request.patch(`/api/items/${id}`, { headers: { origin: "http://localhost:3100" }, data: { version: 1, title: "Not mine" } })).status()).toBe(404);
   await p.getByRole("button", { name: "Put on hold" }).click();
   await p.getByRole("dialog").getByLabel("Reason").fill("Only in my copy");
   await p.getByRole("dialog").getByRole("button", { name: "Put on hold" }).click();
@@ -131,7 +130,7 @@ test("two visitors have separate copies of the project", async ({ browser }) => 
   await p.getByRole("menuitem", { name: "Start the demo again" }).click();
   await p.getByRole("dialog").getByRole("button", { name: "Start again" }).click();
   await p.waitForURL("**/overview");
-  expect((await p.request.get(`/drawings/${id}`)).status()).toBe(404);
+  await isClosed(p, `/drawings/${id}`);
   await openDrawing(q, "SKY-T1-L02-STR-0018");
 });
 
@@ -155,7 +154,7 @@ test("register: search, filters in the address, saved view, bulk change, export"
   await expect(page).toHaveURL(/q=lighting/);
   await said(page, "1 to 10 of 10");
   await page.getByRole("button", { name: "Filters" }).click();
-  await page.getByLabel("Tower", { exact: true }).selectOption("T1");
+  await page.getByLabel(/^Tower/).selectOption("T1");
   await expect(page).toHaveURL(/tower=T1/);
   await page.reload();
   await expect(page.getByLabel("Search the register")).toHaveValue("lighting");

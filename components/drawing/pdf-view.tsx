@@ -200,10 +200,10 @@ export function PdfView({ url, kind, download, marks = [], onMark, tool = null, 
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => onMark?.(m.id)}
                     aria-label={`Comment ${m.n}`}
-                    className={cn("group absolute", m.shape.type === "rect" && "rounded-[4px] border-2", m.shape.type === "rect" && (m.resolved ? "border-[#8aa077]" : "border-overdue-ink"), m.active && m.shape.type === "rect" && "bg-sand/25")}
+                    className={cn("group absolute", m.shape.type === "rect" ? "rounded-[4px] border-2" : "-mt-3 -ml-3 size-6 rounded-full", m.shape.type === "rect" && (m.resolved ? "border-[#8aa077]" : "border-overdue-ink"), m.active && m.shape.type === "rect" && "bg-sand/25")}
                     style={m.shape.type === "rect" ? { left: `${m.shape.x * 100}%`, top: `${m.shape.y * 100}%`, width: `${m.shape.w * 100}%`, height: `${m.shape.h * 100}%` } : { left: `${m.shape.x * 100}%`, top: `${m.shape.y * 100}%` }}
                   >
-                    <span className={cn("tabular absolute -top-3 -left-3 flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white ring-2 ring-white transition-transform group-hover:scale-110", m.resolved ? "bg-[#6d8659]" : "bg-overdue-ink", m.active && "scale-125")}>{m.n}</span>
+                    <span className={cn("tabular absolute flex size-6 items-center justify-center rounded-full text-[11px] font-bold text-white ring-2 ring-white transition-transform group-hover:scale-110", m.resolved ? "bg-[#6d8659]" : "bg-overdue-ink", m.active && "scale-125", m.shape.type === "rect" ? "-top-3 -left-3" : "inset-0")}>{m.n}</span>
                   </button>
                 ))}
               {drag && <div className="pointer-events-none absolute border-2 border-ink bg-sand/25" style={{ left: `${Math.min(drag.x, drag.x2) * 100}%`, top: `${Math.min(drag.y, drag.y2) * 100}%`, width: `${Math.abs(drag.x2 - drag.x) * 100}%`, height: `${Math.abs(drag.y2 - drag.y) * 100}%` }} />}

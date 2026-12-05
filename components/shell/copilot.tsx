@@ -40,7 +40,9 @@ export function Copilot({ open, onOpenChange, ready, role }: { open: boolean; on
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [turns, busy]);
+  useEffect(() => {
+    void end.current?.scrollIntoView({ block: "end" }); // returns a promise in newer browsers, which an effect must not return
+  }, [turns, busy]);
   async function ask(text: string) {
     const content = text.trim();
     if (!content || busy) return;

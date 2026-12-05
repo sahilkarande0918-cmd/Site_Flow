@@ -38,7 +38,7 @@ test("a drawing travels from creation to site, comes back with a problem, and is
     await d.getByLabel("Title", { exact: true }).first().fill(title);
     await d.getByLabel("Tower or building").fill("CH");
     await d.getByLabel("Floor or zone").fill("L00");
-    await d.getByLabel("Structural drawing").check();
+    await d.getByRole("checkbox", { name: "Structural drawing" }).check();
     await d.getByPlaceholder("Title, or leave empty").fill("Clubhouse slab layout");
     await d.getByRole("button", { name: "Create", exact: true }).click();
     await expect(page.getByRole("heading", { name: title })).toBeVisible();

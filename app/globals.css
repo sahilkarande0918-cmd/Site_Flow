@@ -64,6 +64,10 @@
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
   }
+  /* Grid items may shrink below their content, so a wide table scrolls in its card instead of widening the page. */
+  .grid > * {
+    min-width: 0;
+  }
   h1,
   h2,
   h3 {

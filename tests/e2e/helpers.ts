@@ -46,5 +46,10 @@ export async function uploadSample(page: Page, rev: string, note: string) {
   await expect(d).toBeHidden();
 }
 export const said = (page: Page, text: string | RegExp) => expect(page.getByText(text).first()).toBeVisible();
+/** The page exists for someone else. This person gets the "not found" screen, whatever the address. */
+export async function isClosed(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.getByText("Not found, or not shared with you")).toBeVisible();
+}
 export const noOverflow = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
