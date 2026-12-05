@@ -1,6 +1,7 @@
 # SiteFlow: working notes
 
 Read `master_prompt.md` for the full brief (saved verbatim, kept out of git because the repository is public). This file holds what it does not: decisions and state.
+What is done, what is not, and traps already met: `docs/PROGRESS.md`. Credentials still missing: `docs/CREDENTIALS.md`.
 
 ## Changes the owner asked for after the master prompt (these win)
 - `/` is a public front page: what the platform does, how it works, about, contact. The app does not open straight
@@ -24,4 +25,5 @@ Read `master_prompt.md` for the full brief (saved verbatim, kept out of git beca
 - `drizzle/0001_integrity.sql` triggers that keep approved revisions, transmittals and audit rows immutable.
 
 ## Run
-`npm run db:local` (leave running), `npm run db:migrate`, `npm run dev`. Tests: `npm test`, `npm run test:e2e`.
+`npm run db:local` (leave running), `npm run db:migrate`, `npm run dev`. Tests: `npm test`, then `npm run build && npm run test:e2e`.
+After changing `server/demo/plan.ts` or `drawing.ts`: `npm run demo:assets`.
