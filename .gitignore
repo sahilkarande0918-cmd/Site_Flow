@@ -18,4 +18,4 @@ master_prompt.md
 AFTER_COMPACTION_PROMPT.md
 .neon
 # Working files of the explainer video. The finished video is in public/.
-video/
+/video/
