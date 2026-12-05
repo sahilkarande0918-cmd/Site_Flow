@@ -8,7 +8,7 @@
   only for demonstrations and never with real documents.
 - `DEMO_MODE=false` keeps the app closed until real sign-in is connected. See "Real use" below.
 
-## Option A: Vercel, Neon, cron-job.org
+## Option A: Vercel, Neon, GitHub scheduler
 
 1. **Database.** Create a Neon project in Singapore, the nearest region to India that has both database and files.
    `vercel.json` runs the app in Singapore too, because every page makes several queries. Put the pooled address into `DATABASE_URL` and the direct one into `DIRECT_DATABASE_URL`. Create the
@@ -20,8 +20,10 @@
 3. **App.** Import the GitHub repository in Vercel. Framework: Next.js, no other change. Paste `.env.vercel` into the
    environment variables. Deploy, then set `APP_URL` to the final address and deploy again, because QR codes, emails
    and the origin check use it.
-4. **Scheduler.** On cron-job.org add a job: `POST https://YOUR-ADDRESS/api/cron`, every 30 minutes, header
-   `Authorization: Bearer <CRON_SECRET>`. Settings, System health shows the last call.
+4. **Scheduler.** `.github/workflows/reminders.yml` calls `POST /api/cron` every 30 minutes. It needs the repository secret
+   `CRON_SECRET` and the repository variable `APP_URL`. `vercel.json` adds one call each morning. Settings, System health
+   shows the last call. GitHub may start a scheduled run some minutes late, and stops schedules after 60 days without a
+   commit (it sends an email first). Any other service that can send `Authorization: Bearer <CRON_SECRET>` works as well.
    Do not call more often on Neon's free plan: it sleeps after 5 idle minutes and includes 100 compute hours a month. A
    call every 5 minutes keeps it awake and uses about 180. For the same reason, do not point an uptime monitor at
    `/api/health`, which asks the database.

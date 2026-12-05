@@ -24,7 +24,7 @@ private bucket works with the same five variables.
 Accounts without a key in a file:
 
 - **Vercel**, to host the app. Connect the GitHub repository `Site_Flow`.
-- **cron-job.org**, to call `POST /api/cron` every 30 minutes with the header `Authorization: Bearer <CRON_SECRET>`.
+- **GitHub** runs the scheduler. The secret `CRON_SECRET` and the variable `APP_URL` are set in the repository.
 
 Without email credentials everything still works, and emails are shown in the app but not sent. Without S3 credentials a
 Vercel deployment cannot store uploads, because its disk is not permanent. The database is required.
