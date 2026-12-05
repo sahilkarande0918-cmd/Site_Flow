@@ -32,6 +32,7 @@ owner's machine only, the repository is public).
 | Meetings: automatic agenda, notes, decisions, actions, minutes PDF | `server/meetings.ts` | Done |
 | Business impact with client baseline | `server/analytics.ts` | Done |
 | Settings, members, policies, system health, audit log | `server/settings.ts` | Done |
+| Explainer video on the front page (2 min, Hinglish, subtitles) | `public/video/`, source in `video/` (local only) | Done, plays in the browser test |
 | Docker self-hosting, CI workflow | `docker-compose.yml`, `.github/workflows/ci.yml` | Docker stack run successfully, all checks pass on GitHub Actions |
 
 Evidence: 73 unit and integration tests on real PostgreSQL, 18 browser tests on a production build (desktop, tablet,
@@ -68,6 +69,9 @@ phone), no WCAG A or AA finding in an axe scan of 20 screens, measurements in `d
 
 ## Traps already met
 
+- The explainer video is rebuilt from `video/` on the owner's machine (gitignored): `node video/capture.mjs` films the
+  live site, `node build.mjs` and `npx hyperframes render` in `video/film` make the film. Camera tweens must never
+  overlap or use `overwrite`: the renderer seeks, and an overwritten tween never comes back.
 - Inside Next.js, `fetch(new Request(url, { body }))` sends the body in chunks without a length, and S3 answers 501. Every
   stamped copy failed on the live site while the storage script passed, because the script runs outside Next.js. Use
   `fetch(url, { body })`. Tests now check that lines are visible on the sheet, not that the loading sign is gone.

@@ -244,6 +244,23 @@ test("an unknown QR code says so and shows nothing", async ({ page }) => {
   }
 });
 
+test("the explainer video on the front page plays, with subtitles", async ({ page }) => {
+  await page.goto("/");
+  const video = page.locator("video");
+  await video.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => (v.readyState >= 1 ? Math.round(v.duration) : 0)), { timeout: 20_000 })
+    .toBeGreaterThan(100);
+  await video.evaluate(async (v: HTMLVideoElement) => {
+    v.muted = true;
+    await v.play();
+  });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.5);
+  const subs = await page.request.get("/video/siteflow-explainer.hi.vtt");
+  expect(subs.ok()).toBe(true);
+  expect(await subs.text()).toContain("SiteFlow mein jawab saamne hota hai.");
+});
+
 test("the contact form saves a message", async ({ page }) => {
   await page.goto("/#contact");
   await page.getByLabel("Name").fill("Test Person");

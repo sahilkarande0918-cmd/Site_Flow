@@ -8,7 +8,6 @@ import { Logo } from "@/components/logo";
 import { Badge, buttonClass } from "@/components/ui";
 import { currentActor } from "@/server/auth/session";
 import { ROLE_LABEL, type Role } from "@/lib/domain";
-import overview from "@/public/product/overview.png";
 import review from "@/public/product/review.png";
 import phone from "@/public/product/contractor.png";
 
@@ -58,16 +57,24 @@ export default async function FrontPage() {
             <Residence className="w-full animate-fade" />
           </section>
 
-          <section className="px-3 sm:px-10 lg:px-14" aria-label="The project overview screen">
+          <section className="px-3 sm:px-10 lg:px-14" aria-labelledby="film">
             <div className="overflow-hidden rounded-[22px] bg-canvas p-2 sm:rounded-panel sm:p-4">
-              <Image
-                src={overview}
-                alt="Project overview with approval progress, team workload, work packages and the drawing register"
-                priority
-                sizes="(max-width: 1440px) 100vw, 1300px"
-                className="w-full rounded-[16px] sm:rounded-[20px]"
-              />
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster="/video/siteflow-explainer.jpg"
+                className="aspect-video w-full rounded-[16px] bg-canvas sm:rounded-[20px]"
+                aria-describedby="film"
+              >
+                <source src="/video/siteflow-explainer.mp4" type="video/mp4" />
+                <track kind="captions" src="/video/siteflow-explainer.hi.vtt" srcLang="hi" label="Hinglish" />
+              </video>
             </div>
+            <p id="film" className="mt-3 px-2 text-[14px] text-muted">
+              SiteFlow in two minutes, in Hinglish: one drawing from the Project Manager to the site, as each of the five
+              people sees it. Subtitles are under the captions button.
+            </p>
           </section>
 
           <section id="what" className="px-5 py-20 sm:px-10 lg:px-14 lg:py-28">
