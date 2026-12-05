@@ -2,37 +2,28 @@
 
 ## Before you start
 
-- Check that the host's terms allow your use. Vercel's free plan has been limited to personal, non-commercial projects.
-  If a client evaluation does not qualify, use the Docker option below or a paid plan. Nothing here switches on a paid
-  plan by itself.
+- Vercel's free plan is for "personal or non-commercial use" (terms, section 4, read on 5 December 2026). The owner runs
+  this as a demo project on it and moves to a paid plan before selling. Nothing here switches on a paid plan by itself.
 - `DEMO_MODE=true` gives everyone with the address the five sample accounts, each visitor in a separate copy. Use it
   only for demonstrations and never with real documents.
 - `DEMO_MODE=false` keeps the app closed until real sign-in is connected. See "Real use" below.
 
-## Option A: Vercel, Neon, Backblaze B2, cron-job.org
+## Option A: Vercel, Neon, cron-job.org
 
-1. **Database.** Create a Neon project in a region near your users. Put the pooled address into `DATABASE_URL` and the
-   direct one into `DIRECT_DATABASE_URL`. Create the tables from your machine:
-   `node --env-file=.env.vercel --import tsx scripts/migrate.ts`
-2. **Files.** Create a private bucket and a key limited to it. Allow your address in the bucket's CORS rules:
-
-   ```json
-   [{
-     "corsRuleName": "siteflow",
-     "allowedOrigins": ["https://YOUR-ADDRESS"],
-     "allowedOperations": ["s3_get", "s3_put", "s3_head"],
-     "allowedHeaders": ["*"],
-     "exposeHeaders": ["content-disposition"],
-     "maxAgeSeconds": 3600
-   }]
-   ```
-
-   Set `STORAGE_PROVIDER=s3`. Check it: `node --env-file=.env.vercel --import tsx scripts/check-storage.ts`
+1. **Database.** Create a Neon project in Singapore. `vercel.json` runs the app in Singapore too, because every page makes
+   several queries. Put the pooled address into `DATABASE_URL` and the direct one into `DIRECT_DATABASE_URL`. Create the
+   tables from your machine: `node --env-file=.env.vercel --import tsx scripts/migrate.ts`
+2. **Files.** Create a private bucket in the same Neon project and set `STORAGE_PROVIDER=s3`. The browser sends drawings
+   straight to the bucket, so its CORS rules must allow GET, PUT and HEAD from your address. Check everything:
+   `node --env-file=.env.vercel --import tsx scripts/check-storage.ts`
 3. **App.** Import the GitHub repository in Vercel. Framework: Next.js, no other change. Paste `.env.vercel` into the
    environment variables. Deploy, then set `APP_URL` to the final address and deploy again, because QR codes, emails
    and the origin check use it.
-4. **Scheduler.** On cron-job.org add a job: `POST https://YOUR-ADDRESS/api/cron`, every 5 minutes, header
+4. **Scheduler.** On cron-job.org add a job: `POST https://YOUR-ADDRESS/api/cron`, every 30 minutes, header
    `Authorization: Bearer <CRON_SECRET>`. Settings, System health shows the last call.
+   Do not call more often on Neon's free plan: it sleeps after 5 idle minutes and includes 100 compute hours a month. A
+   call every 5 minutes keeps it awake and uses about 180. For the same reason, do not point an uptime monitor at
+   `/api/health`, which asks the database.
 5. **Check.** Open the front page, log in as each person, upload a sample drawing, approve it, scan the QR code with a
    phone, and look at Automation and System health.
 

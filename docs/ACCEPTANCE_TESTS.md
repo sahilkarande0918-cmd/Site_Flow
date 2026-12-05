@@ -33,4 +33,4 @@ headers, forged sessions, foreign origins, planted instructions in titles, inven
 Checked by hand: PDFs of report, transmittal, minutes and stamped drawing. Docker stack from a clean build. Storage against
 an S3-compatible server. Groq with a real key. An axe accessibility scan of 20 screens without A or AA findings.
 
-Not tested: Brevo with a real account, Neon, Backblaze, Vercel, Safari and Firefox on real devices.
+Not tested: Brevo with a real account, Neon, Vercel, Safari and Firefox on real devices.

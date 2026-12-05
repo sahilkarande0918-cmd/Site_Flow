@@ -29,10 +29,11 @@ Known ceiling: the bottleneck ranking loads all open items of a project. Beyond 
 
 Limits as read on 5 December 2026. Check them again, they change.
 
-- Neon: 1 GB database and 5 GB object storage per project, sleeps after 5 minutes, so the first request is slower.
-- Backblaze B2: 10 GB stored free, downloads free up to three times the stored amount.
+- Neon, per project: 1 GB database, 5 GB files, 5 GB transfer a month for both together, 100 compute hours a month. It
+  sleeps after 5 idle minutes, so the first request is slower. At a limit it pauses until the next month, without a charge.
+- Vercel: personal or non-commercial use only.
 - Groq: limits per minute and day, shown in your account. Our own ceiling is `AI_DAILY_LIMIT`.
 - Brevo: the free plan has a daily limit. Ours is `EMAIL_DAILY_LIMIT`, set to 250.
-- cron-job.org: free, up to once per minute. Five minutes is enough.
+- cron-job.org: free. Every 30 minutes is right for Neon's free plan, see `DEPLOYMENT.md`.
 
 Free plans are for demonstrating. A company in daily use should expect to pay for hosting, storage, backups, email and AI.

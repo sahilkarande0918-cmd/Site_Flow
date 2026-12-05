@@ -43,17 +43,19 @@ phone), no WCAG A or AA finding in an axe scan of 20 screens, measurements in `d
 2. **Real email has never been sent.** The Brevo client is written and its failure handling is tested with a stand-in.
    It needs a Brevo key and a verified sender, then one live test.
 3. **The cloud database and bucket have never been used.** The code ran on local PostgreSQL 19 and on an S3-compatible
-   test server, not yet on Neon or Backblaze.
+   test server, not yet on Neon.
 4. **Real sign-in for a production installation.** With `DEMO_MODE=false` the app stays closed on purpose. Better Auth
    has to be connected in `server/auth/session.ts` (`currentActor`) before a company uses it with real data. Invitations
    belong to the same step.
 5. **Malware scanning.** The hook exists (`scan` in `server/files.ts`), no scanner is connected.
 6. SMS and WhatsApp have no provider. They are off and say so.
-7. Check the licence terms of the chosen host. Vercel's free plan has been limited to personal, non-commercial use. The
-   pages checked on 5 December 2026 did not state it either way, so confirm before showing it to a paying client.
+7. A paid Vercel plan before SiteFlow is sold. The free plan is for personal or non-commercial use.
 
 ## Decisions worth knowing
 
+- Hosting: Vercel's free plan as a demo project, a paid plan when it is sold (owner, 5 December 2026).
+- Files go to Neon's object storage instead of Backblaze: one account less, no payment card. Nothing in the code changes.
+- The scheduler calls every 30 minutes. Every 5 would use up Neon's free compute hours before the month ends.
 - The front page and login page replace the brief's "enter the demo automatically". The owner asked for this later.
 - One work item carries one drawing. Workflow history and audit log are one table (`audit_events`).
 - Overdue, blocked and not acknowledged are calculated, never stored.

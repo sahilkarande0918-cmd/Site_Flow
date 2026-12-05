@@ -140,7 +140,7 @@ export default async function Automation({ searchParams }: { searchParams: Searc
           </ul>
           {!runs.length && (
             <Empty icon={Clock} title="The scheduler has not called yet">
-              An external scheduler calls SiteFlow every few minutes. See the deployment guide.
+              An external scheduler calls SiteFlow at regular intervals. See the deployment guide.
             </Empty>
           )}
         </Card>
