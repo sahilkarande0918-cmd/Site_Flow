@@ -64,7 +64,9 @@ export function QueryReply({ id }: { id: string }) {
       onSubmit={async (e) => {
         e.preventDefault();
         const el = e.currentTarget;
-        if (await run(() => api(`/api/rfis/${id}`, { method: "PUT", body: { body: new FormData(el).get("body") } }))) el.reset();
+        const body = new FormData(el).get("body");
+        // Keep what was typed while this message was still being sent.
+        if ((await run(() => api(`/api/rfis/${id}`, { method: "PUT", body: { body } }))) && new FormData(el).get("body") === body) el.reset();
       }}
     >
       <textarea name="body" required rows={1} maxLength={4000} aria-label="Message" placeholder="Write a message" className="field !min-h-10" />

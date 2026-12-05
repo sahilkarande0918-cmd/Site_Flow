@@ -68,6 +68,10 @@ phone), no WCAG A or AA finding in an axe scan of 20 screens, measurements in `d
 
 ## Traps already met
 
+- `neon deploy` and `neon env pull` write the live database address into `.env.local`. Local work would then change live
+  data. Use `--no-env-pull`. Live values belong in `.env.vercel`.
+- A local database answers instantly and hides timing mistakes. A comment started while the previous one was being saved
+  was lost. `E2E_URL=https://address npx playwright test demo-story` runs the whole demonstration against a real address.
 - Inside a one-table Drizzle `select`, `${table.id}` in raw SQL loses its table name. Write `${table}.id` in subqueries.
 - Newer browsers return a promise from `scrollIntoView`. Never return it from an effect.
 - Very long shell commands fail on this Windows machine. Write files with the file tool.

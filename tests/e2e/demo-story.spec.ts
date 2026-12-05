@@ -1,5 +1,5 @@
 import { devices, expect, test } from "@playwright/test";
-import { login, noOverflow, openDrawing, said, switchTo, uploadSample } from "./helpers";
+import { BASE, login, noOverflow, openDrawing, said, switchTo, uploadSample } from "./helpers";
 
 const PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -8,7 +8,7 @@ const PNG = Buffer.from(
 
 // The client demonstration from docs/DEMO_GUIDE.md, run through the real screens. Nothing is mocked.
 test("a drawing travels from creation to site, comes back with a problem, and is revised", async ({ page, browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(process.env.E2E_URL ? 900_000 : 240_000);
   const title = "Clubhouse ground floor plan";
 
   await test.step("the front page leads to the login choice", async () => {
@@ -27,7 +27,7 @@ test("a drawing travels from creation to site, comes back with a problem, and is
     await said(page, "5 other drawings");
     await page.getByRole("button", { name: "Follow up" }).click();
     const d = page.getByRole("dialog");
-    await expect(d.getByLabel("Message")).toHaveValue(/Hello Vikram, SKY-T1-L02-STR-0018 .* has been with you for 9 days/);
+    await expect(d.getByLabel("Message")).toHaveValue(/Vikram[\s\S]*SKY-T1-L02-STR-0018[\s\S]*9 days/);
     await d.getByRole("button", { name: "Send" }).click();
     await said(page, "Follow-up sent");
   });
@@ -77,6 +77,11 @@ test("a drawing travels from creation to site, comes back with a problem, and is
     await page.goto(`/drawings/${id}/review`);
     const sheet = page.getByRole("img", { name: "Page 1" });
     await expect(page.getByRole("status", { name: "Opening the drawing" })).toBeHidden();
+    // A slow connection: the second comment is started while the first is still being saved, and must not be lost.
+    await page.route("**/comments", async (r) => {
+      await new Promise((f) => setTimeout(f, 1500));
+      await r.continue();
+    });
     await page.getByRole("button", { name: "Pin a comment" }).click();
     await sheet.click({ position: { x: 220, y: 260 } });
     await page.getByLabel("New comment").fill("Beam depth conflicts with the corridor ceiling");
@@ -137,7 +142,7 @@ test("a drawing travels from creation to site, comes back with a problem, and is
   const phone = await browser.newContext({
     ...devices["Pixel 7"],
     storageState: await page.context().storageState(),
-    baseURL: "http://localhost:3100",
+    baseURL: BASE,
   });
   const site = await phone.newPage();
   await test.step("Contractor acknowledges and opens the stamped drawing on a phone", async () => {

@@ -10,10 +10,11 @@
 
 ## Option A: Vercel, Neon, cron-job.org
 
-1. **Database.** Create a Neon project in Singapore. `vercel.json` runs the app in Singapore too, because every page makes
-   several queries. Put the pooled address into `DATABASE_URL` and the direct one into `DIRECT_DATABASE_URL`. Create the
+1. **Database.** Create a Neon project in Singapore, the nearest region to India that has both database and files.
+   `vercel.json` runs the app in Singapore too, because every page makes several queries. Put the pooled address into `DATABASE_URL` and the direct one into `DIRECT_DATABASE_URL`. Create the
    tables from your machine: `node --env-file=.env.vercel --import tsx scripts/migrate.ts`
-2. **Files.** Create a private bucket in the same Neon project and set `STORAGE_PROVIDER=s3`. The browser sends drawings
+2. **Files.** Create a private bucket in the same Neon project, by hand or with `neon deploy --no-env-pull`, which
+   applies `neon.ts`. Set `STORAGE_PROVIDER=s3`. The browser sends drawings
    straight to the bucket, so its CORS rules must allow GET, PUT and HEAD from your address. Check everything:
    `node --env-file=.env.vercel --import tsx scripts/check-storage.ts`
 3. **App.** Import the GitHub repository in Vercel. Framework: Next.js, no other change. Paste `.env.vercel` into the

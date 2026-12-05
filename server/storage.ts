@@ -84,8 +84,10 @@ async function s3(method: string, key: string, body?: Uint8Array, mime?: string)
     body: body as BodyInit | undefined,
     headers: mime ? { "content-type": mime } : undefined,
   });
-  if (!res.ok && !(method === "DELETE" && res.status === 404))
+  if (!res.ok && !(method === "DELETE" && res.status === 404)) {
+    console.error(`Storage ${method} ${res.status}: ${(await res.text().catch(() => "")).slice(0, 300)}`);
     throw new AppError(res.status === 404 ? "The uploaded file was not found in storage." : "File storage is unavailable.", 502, "storage");
+  }
   return res;
 }
 const bucket: StorageProvider = {

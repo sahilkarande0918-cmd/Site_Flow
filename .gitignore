@@ -16,3 +16,4 @@ docs/reference/
 # The full product brief stays on the owner's machine: this repository is public.
 master_prompt.md
 AFTER_COMPACTION_PROMPT.md
+.neon

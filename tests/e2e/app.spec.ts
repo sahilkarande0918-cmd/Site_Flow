@@ -1,5 +1,5 @@
 import { devices, expect, test } from "@playwright/test";
-import { isClosed, login, noOverflow, openDrawing, type Role, said, switchTo } from "./helpers";
+import { BASE, isClosed, login, noOverflow, openDrawing, type Role, said, switchTo } from "./helpers";
 
 const ROLES: Role[] = ["pm", "architect", "structural", "mep", "contractor"];
 const DESIGN = ["/overview", "/drawings", "/workflow", "/reviews", "/transmittals", "/queries", "/meetings", "/reports", "/notifications"];
@@ -31,7 +31,7 @@ const DEVICES = [
 for (const [device, viewport] of DEVICES)
   test(`every screen of every role fits a ${device} and has no console error`, async ({ browser }) => {
     test.setTimeout(240_000);
-    const ctx = await browser.newContext({ viewport, hasTouch: device !== "desktop", baseURL: "http://localhost:3100" });
+    const ctx = await browser.newContext({ viewport, hasTouch: device !== "desktop", baseURL: BASE });
     const page = await ctx.newPage();
     const problems: string[] = [];
     page.on("console", (m) => m.type() === "error" && problems.push(`${page.url()}: ${m.text()}`));
@@ -63,7 +63,7 @@ test("switching changes identity on the server, not only on screen", async ({ pa
   for (const path of ["/settings", "/reviews", "/automation", "/workflow"]) await isClosed(page, path);
   await expect(nav).not.toContainText("Reviews");
   const res = await page.request.post("/api/items", {
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin: BASE },
     data: { template: "mep", title: "Not allowed", discipline: "MEP" },
   });
   expect(res.status()).toBe(403);
@@ -105,13 +105,13 @@ test("pages carry security headers and stored files cannot run scripts", async (
 });
 
 test("two visitors have separate copies of the project", async ({ browser }) => {
-  const open = async () => (await browser.newContext({ baseURL: "http://localhost:3100" })).newPage();
+  const open = async () => (await browser.newContext({ baseURL: BASE })).newPage();
   const [p, q] = [await open(), await open()];
   await login(p, "pm");
   await login(q, "pm");
   const id = await openDrawing(p, "SKY-T1-L02-STR-0018");
   await isClosed(q, `/drawings/${id}`);
-  expect((await q.request.patch(`/api/items/${id}`, { headers: { origin: "http://localhost:3100" }, data: { version: 1, title: "Not mine" } })).status()).toBe(404);
+  expect((await q.request.patch(`/api/items/${id}`, { headers: { origin: BASE }, data: { version: 1, title: "Not mine" } })).status()).toBe(404);
   await p.getByRole("button", { name: "Put on hold" }).click();
   await p.getByRole("dialog").getByLabel("Reason").fill("Only in my copy");
   await p.getByRole("dialog").getByRole("button", { name: "Put on hold" }).click();
@@ -122,7 +122,7 @@ test("two visitors have separate copies of the project", async ({ browser }) => 
   // Logging out and in again keeps the copy. Starting again replaces it, and only it.
   await p.getByRole("button", { name: /Account menu$/ }).click();
   await p.getByRole("menuitem", { name: "Log out" }).click();
-  await expect(p).toHaveURL(/3100\/$/);
+  await expect(p).toHaveURL(BASE + "/");
   await login(p, "pm");
   await p.goto(`/drawings/${id}`);
   await said(p, "Resume when ready");

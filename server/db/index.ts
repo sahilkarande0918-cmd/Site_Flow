@@ -11,7 +11,7 @@ types.setTypeParser(1700, Number);
 const g = globalThis as unknown as { __sfPool?: Pool };
 export const pool = (g.__sfPool ??= new Pool({
   connectionString: env.DATABASE_URL,
-  max: env.NODE_ENV === "production" ? 5 : 10,
+  max: 10,
   idleTimeoutMillis: 10_000,
   statement_timeout: 30_000,
 }));

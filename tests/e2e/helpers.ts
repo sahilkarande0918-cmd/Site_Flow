@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
+export const BASE = process.env.E2E_URL ?? "http://localhost:3100";
+
 export type Role = "pm" | "architect" | "structural" | "mep" | "contractor";
 export const NAME: Record<Role, string> = {
   pm: "Rajesh Mehta",

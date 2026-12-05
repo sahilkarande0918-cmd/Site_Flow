@@ -54,11 +54,11 @@ export function ReviewWorkspace({ item, revision: r, revisions, comments, action
     if (!body) return;
     const ok = await run(() => api<{ id: string }>(`/api/items/${item.id}/comments`, { body: { revisionId: r.id, body, parentId, ...(parentId || !draft ? {} : draft) } }));
     if (!ok) return;
-    el.reset();
-    setDraft(null);
-    setTool(null);
-    setReply(null);
-    if (!parentId) setActive(ok.id);
+    // On a slow connection the next comment may already be under way. Clear only what was saved.
+    if (String(new FormData(el).get("body")).trim() === body) el.reset();
+    if (parentId) return setReply((x) => (x === parentId ? null : x));
+    setDraft((d) => (d === draft ? null : d));
+    setActive(ok.id);
   }
 
   return (
