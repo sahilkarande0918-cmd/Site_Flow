@@ -18,7 +18,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "demo:assets": "tsx scripts/generate-demo-drawings.ts",
     "perf": "tsx scripts/perf.ts",
-    "enquiries": "tsx scripts/enquiries.ts"
+    "enquiries": "tsx scripts/enquiries.ts",
+    "storage:check": "tsx scripts/check-storage.ts"
   },
   "dependencies": {
     "@tanstack/react-table": "^9.3.1",

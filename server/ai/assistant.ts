@@ -33,7 +33,7 @@ export function route(text: string): { tool: ToolName; args: Record<string, unkn
   const ref = /\b[a-z0-9]{1,8}(?:-[a-z0-9]{1,8}){1,7}-\d{2,6}\b|\bwi-\d{3,6}\b/i.exec(text)?.[0];
   const days = /(\d{1,2})\s*days?/.exec(t)?.[1];
   if (ref && !/^rfi|^tr-/i.test(ref)) return { tool: "getDrawingHistory", args: { drawing: ref } };
-  if (/acknowledg|receipt|confirm(ed)? receiv/.test(t)) return { tool: "getUnacknowledged", args: {} };
+  if (/acknowledg|receipt|confirm(ed)? receiv/.test(t)) return { tool: "getUnacknowledged", args: { discipline: f.discipline } };
   if (/agenda|meeting/.test(t)) return { tool: "generateMeetingAgenda", args: {} };
   if (/rfi|site quer|quer(y|ies)|site issue/.test(t)) return { tool: "getOpenRFIs", args: {} };
   if (/block|waiting for|holding up|held up|depend/.test(t)) return { tool: "getBlockedTasks", args: f };
@@ -52,6 +52,18 @@ async function byRules(a: Actor, question: string, note: string): Promise<Answer
   return { text: render(r), sources: unique(r.sources), mode: "rules", note };
 }
 const unique = (s: Source[]) => [...new Map(s.map((x) => [x.link, x])).values()].slice(0, 24);
+
+// Requests to change something never reach a model. The person is shown where to do it.
+const DO =
+  /^\W*(?:please |can you |could you |kindly )*(approve|reject|assign|reassign|delete|cancel|issue|send|change|set|extend|move|lock|unlock|create|upload|mark|close|remind|sign)\b/i;
+async function readOnly(a: Actor, question: string): Promise<Answer> {
+  const { tool, args } = route(question);
+  const sources = tool === "getDrawingHistory" ? unique((await callTool(a, tool, args)).sources) : [];
+  const where = sources[0]
+    ? `Open ${sources[0].label}: the buttons you are allowed to use are at the top of its page.`
+    : "Open the drawing or the register, where the buttons you are allowed to use are shown.";
+  return { text: `I can only read and explain, so nothing was changed. ${where}`, sources, mode: "rules" };
+}
 
 // --- The assistant ---
 
@@ -75,6 +87,7 @@ Rules:
 export async function askCopilot(a: Actor, { messages }: z.infer<typeof copilotInput>): Promise<Answer> {
   const question = messages.at(-1)!.content;
   const meta = { feature: "copilot", projectId: a.projectId, userId: a.userId };
+  if (DO.test(question)) return readOnly(a, question);
   const status = aiStatus();
   if (!status.ready) {
     await noteFallback(meta, status.reason);
@@ -84,7 +97,7 @@ export async function askCopilot(a: Actor, { messages }: z.infer<typeof copilotI
   const sources: Source[] = [];
   let facts = `${question}\n${a.projectName}\n${todayIn(a.tz)}`;
   for (let round = 0; round < 5; round++) {
-    const reply = await chat(thread, { ...meta, tools: round < 4 ? toolSpecs() : undefined, maxTokens: 700 });
+    const reply = await chat(thread, { ...meta, tools: round < 4 ? toolSpecs() : undefined, maxTokens: 550 });
     if (!reply) break;
     if (reply.tool_calls?.length) {
       thread.push({ role: "assistant", content: reply.content, tool_calls: reply.tool_calls });
@@ -148,17 +161,17 @@ export async function draftFollowUp(a: Actor, itemId: string): Promise<{ text: s
   const first = i.owner?.split(" ")[0] ?? "there";
   const template = `Hello ${first}, ${i.label} (${i.title}) has been with you for ${since(i.ownerSince)}${i.dueDate && !i.approvedAt ? ` and is ${dueText(i.dueDate, today).toLowerCase()}` : ""}.${waits} Please ${i.next.charAt(0).toLowerCase() + i.next.slice(1)}, or tell me what is holding it up.`;
   const meta = { feature: "follow_up", projectId: a.projectId, userId: a.userId };
-  const facts = `${template}\nStatus: ${STATUS_LABEL[i.status]}. Sender: ${a.name}.`;
+  const facts = `${template}\nStatus: ${STATUS_LABEL[i.status]}. Written to: ${i.owner}. Written by: ${a.name}.`;
   const text = await cached(meta, facts, 4, async () => {
     const r = await chat(
       [
-        { role: "system", content: "Write one polite, direct follow-up message for a colleague on a construction project, at most 55 words. Use only the given facts and copy numbers exactly. Ask for one clear action. No subject line, no signature, no emoji." },
+        { role: "system", content: "Write one polite, direct follow-up message for a colleague on a construction project, at most 55 words. Use only the given facts and copy numbers exactly. Greet the person it is written to by first name. Ask for one clear action. No subject line, no signature, no emoji." },
         { role: "user", content: facts },
       ],
       { ...meta, maxTokens: 160 },
     );
     const t = r?.content?.trim().replace(/^"|"$/g, "");
-    return t && grounded(t, facts) && t.length < 600 ? t : null;
+    return t && grounded(t, facts) && t.length < 600 && t.slice(0, 60).includes(first) ? t : null;
   });
   if (!text) await noteFallback(meta, "Used the standard wording");
   return { text: text ?? template, mode: text ? "ai" : "rules" };

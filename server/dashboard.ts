@@ -154,16 +154,18 @@ export async function myReferences(a: Actor, limit = 6) {
 }
 
 /** Handoffs and issues nobody has confirmed yet, for the people who sent them. */
-export async function pendingReceipts(a: Actor, limit = 8) {
+export async function pendingReceipts(a: Actor, limit = 8, discipline?: Discipline) {
+  const only = discipline ?? null;
   const { rows } = await db.execute<{ kind: string; link: string; label: string; person: string; sent_at: string }>(sql`
     select * from (
       select h.kind, '/drawings/' || ${workItems.id} as link, coalesce(${workItems.drawingNumber}, ${workItems.code}) as label, u.name as person, h.sent_at
       from handoffs h join ${workItems} on ${workItems.id} = h.work_item_id join users u on u.id = h.to_id
-      where h.acknowledged_at is null and h.cancelled_at is null and ${visibleItems(a)}
+      where h.acknowledged_at is null and h.cancelled_at is null and ${visibleItems(a)} and ${workItems.discipline} = coalesce(${only}, ${workItems.discipline})
       union all
       select 'issue', '/transmittals/' || t.id, t.number, u.name, t.issued_at
       from transmittals t join transmittal_recipients tr on tr.transmittal_id = t.id join users u on u.id = tr.user_id
       where tr.acknowledged_at is null and t.project_id = ${a.projectId} and ${a.role === "pm" || a.role === "architect"}
+        and (${only}::text is null or exists (select 1 from transmittal_items ti join work_items w on w.id = ti.work_item_id where ti.transmittal_id = t.id and w.discipline = ${only}))
     ) x order by sent_at limit ${limit}`);
   return rows;
 }

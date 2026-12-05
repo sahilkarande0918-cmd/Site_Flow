@@ -1,0 +1,49 @@
+# Self-hosting on one machine: database, app and scheduler.
+#   cp .env.example .env     then set SESSION_SECRET, CRON_SECRET, POSTGRES_PASSWORD and APP_URL
+#   docker compose up -d --build
+# Only the database, for development:  docker compose up -d db
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: siteflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-siteflow}
+      POSTGRES_DB: siteflow
+    volumes: [db:/var/lib/postgresql]
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siteflow"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: { context: ., target: builder }
+    command: npx tsx scripts/migrate.ts
+    environment: &database
+      DATABASE_URL: postgres://siteflow:${POSTGRES_PASSWORD:-siteflow}@db:5432/siteflow
+    depends_on: { db: { condition: service_healthy } }
+
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    env_file: [{ path: .env, required: false }]
+    environment:
+      <<: *database
+      LOCAL_STORAGE_DIR: /data/storage
+    volumes: [files:/data]
+    ports: ["${APP_PORT:-3000}:3000"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Calls the automation endpoint every five minutes. Reminders keep running when nobody has the app open.
+  scheduler:
+    image: curlimages/curl:latest
+    restart: unless-stopped
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?Set CRON_SECRET in .env}
+    command: ["sh", "-c", "while true; do curl -fsS -m 60 -X POST -H \"Authorization: Bearer $$CRON_SECRET\" http://app:3000/api/cron || true; echo; sleep 300; done"]
+    depends_on: { app: { condition: service_healthy } }
+
+volumes:
+  db:
+  files:

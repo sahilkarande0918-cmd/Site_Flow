@@ -44,6 +44,7 @@ export async function chat(messages: ChatMessage[], o: Options): Promise<Reply |
     return null;
   }
   const url = s.provider === "groq" ? `${env.GROQ_BASE_URL}/chat/completions` : `${env.OLLAMA_BASE_URL}/v1/chat/completions`;
+  const thinks = s.provider === "groq" && s.model.includes("gpt-oss");
   let error = "";
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -54,7 +55,9 @@ export async function chat(messages: ChatMessage[], o: Options): Promise<Reply |
           model: s.model,
           messages,
           temperature: 0.2,
-          max_tokens: o.maxTokens ?? 900,
+          // Reasoning models spend part of the budget on thinking before they answer.
+          max_tokens: (o.maxTokens ?? 900) + (thinks ? 350 : 0),
+          ...(thinks ? { reasoning_effort: "low" } : {}),
           ...(o.tools ? { tools: o.tools, tool_choice: "auto" } : {}),
           ...(o.json ? { response_format: { type: "json_object" } } : {}),
         }),
@@ -65,7 +68,7 @@ export async function chat(messages: ChatMessage[], o: Options): Promise<Reply |
         const message = out.choices?.[0]?.message;
         if (!message) throw new Error("Empty reply");
         await log("ok", { promptTokens: out.usage?.prompt_tokens ?? 0, completionTokens: out.usage?.completion_tokens ?? 0 });
-        return message;
+        return { ...message, content: message.content && plainText(message.content) };
       }
       error = `${s.provider} replied ${res.status}`;
       const retry = res.status === 429 || res.status >= 500;
@@ -108,6 +111,9 @@ export async function cached(o: Pick<Options, "feature" | "projectId" | "userId"
       .onConflictDoUpdate({ target: aiCache.key, set: { value, expiresAt: new Date(Date.now() + hours * 3_600_000) } });
   return value;
 }
+
+/** Models like to write typographic hyphens and spaces. Drawing numbers must stay exactly as they are in the register. */
+export const plainText = (s: string) => s.replace(/[\u2010-\u2012\u2212]/g, "-").replace(/[\u00a0\u2007\u2009\u202f]/g, " ").replace(/\*\*/g, "");
 
 const REF = /\b(?:[A-Z0-9]{1,8}(?:-[A-Z0-9]{1,8}){2,7}-\d{2,6}|(?:WI|RFI|TR|MOM)-\d{3,6})\b/gi;
 const NUM = /\d+(?:[.,]\d+)?/g;

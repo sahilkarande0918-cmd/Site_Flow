@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.data
+.env
+.env.*
+!.env.example
+docs/reference
+test-results
+playwright-report
+master_prompt.md

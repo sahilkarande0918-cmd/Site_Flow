@@ -141,9 +141,9 @@ export const TOOLS = {
   }),
   getUnacknowledged: tool({
     description: "Handoffs and issued drawings whose receipt has not been acknowledged, and by whom",
-    input: z.object({ limit }),
+    input: z.object({ limit, discipline: filter.shape.discipline }),
     async run(a, i) {
-      const rows = await pendingReceipts(a, i.limit);
+      const rows = await pendingReceipts(a, i.limit, i.discipline);
       return { title: "Receipt not acknowledged", empty: "Every handoff has been acknowledged.", lines: rows.map((r) => `${r.label}: ${r.person}, sent ${since(r.sent_at)} ago`), sources: rows.map((r) => ({ label: r.label, link: r.link })) };
     },
   }),
